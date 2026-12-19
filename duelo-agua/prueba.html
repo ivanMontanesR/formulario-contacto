@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>prueba</title></head>
+<body>
+<p>Prueba de envío a ntfy (se borra después).</p>
+<iframe src="https://ntfy.sh/prueba-duelo-x7q2k9/publish?message=iframe" width="300" height="80"></iframe>
+<img src="https://ntfy.sh/prueba-duelo-x7q2k9/publish?message=img" width="1" height="1" alt="">
+<p><a id="lnk" href="https://ntfy.sh/prueba-duelo-x7q2k9/publish?message=enlace">enlace</a></p>
+<p id="out"></p>
+<script>
+fetch("https://ntfy.sh/prueba-duelo-x7q2k9/publish?message=nocors", { mode: "no-cors" }).then(() => out.textContent += " nocors-ok", e => out.textContent += " nocors-err " + e);
+fetch("https://ntfy.sh/prueba-duelo-x7q2k9", { method: "PUT", body: "put" }).then(r => out.textContent += " put-" + r.status, e => out.textContent += " put-err " + e);
+fetch("https://ntfy.sh/prueba-duelo-x7q2k9", { method: "POST", body: "post" }).then(r => out.textContent += " post-" + r.status, e => out.textContent += " post-err " + e);
+</script>
+</body></html>
