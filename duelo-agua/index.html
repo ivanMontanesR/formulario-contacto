@@ -149,11 +149,13 @@ async function send() {
 let running = false;
 async function sync(post) {
   if (running) return; running = true;
+  let step = "leer";
   try {
     await pull();
+    step = "enviar";
     if (post || S.pending) { S.pending = true; save(); await send(); S.pending = false; }
     $("sync").textContent = S.me === null ? "" : "Actualizado a las " + new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
-  } catch (e) { $("sync").textContent = "Sin conexión: se enviará al volver (" + String(e && e.message || e).slice(0, 90) + ")"; }
+  } catch (e) { $("sync").textContent = "Sin conexión: se enviará al volver (" + step + ": " + String(e && e.message || e).slice(0, 90) + ")"; }
   running = false; save(); render();
 }
 
