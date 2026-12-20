@@ -71,10 +71,10 @@ footer a{color:#fff}
 </main>
 <script>
 {
-// El mismo duelo que el widget de Ivan: mismo canal de ntfy.sh, mismos nombres, misma meta y mismos castigos.
+// El mismo duelo que el widget de Ivan: mismo canal de ntfy, mismos nombres, misma meta y mismos castigos.
 // Cada móvil guarda sus propios litros y manda los últimos 3 días al canal; del canal lee los del otro.
 const NAMES = ["Ivan", "Clara"], GOAL = 3000;
-const TOPIC = "https://ntfy.sh/agua-ivan-clara-7f3k9q2mzx";
+const TOPIC = "https://ntfy.envs.net/agua-ivan-clara-7f3k9q2mzx";  // ntfy.sh no deja enviar desde un navegador; este servidor ntfy público sí
 const TASKS = ["friega los platos", "invita al café", "da un masaje", "hace la cena", "paga la merienda", "baila una canción", "lleva el desayuno", "canta por audio"];
 const KEY = "duelo-agua";
 const $ = id => document.getElementById(id);
@@ -142,9 +142,8 @@ async function pull() {
 async function send() {
   const t = dayNum(), log = {};
   for (let d = t - 2; d <= t; d++) log[keyOf(d)] = mine(d);
-  // ntfy rechaza el POST que hace un navegador desde otra web, así que se publica con GET /publish (no hace falta leer la respuesta).
-  const r = await fetch(TOPIC + "/publish?message=" + encodeURIComponent(JSON.stringify({ w: S.me, log })));
-  if (!r.ok) throw new Error("ntfy " + r.status + " " + (await r.text()).slice(0, 80));
+  const r = await fetch(TOPIC, { method: "POST", body: JSON.stringify({ w: S.me, log }) });
+  if (!r.ok) throw new Error("ntfy " + r.status);
 }
 let running = false;
 async function sync(post) {
