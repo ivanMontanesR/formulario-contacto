@@ -1,32 +1,24 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>prueba</title></head>
 <body>
-<p>Prueba de almacenes (se borra después).</p>
+<p>Prueba de servidores (se borra después).</p>
 <pre id="out"></pre>
 <script>
 const log = s => (out.textContent += s + "\n");
-async function tryStore(name, create, readUrl, update) {
+const T = "prueba-duelo-x7q2k9";
+async function ntfy(host) {
   try {
-    const id = await create();
-    log(name + " creado: " + id);
-    const r1 = await fetch(readUrl(id), { cache: "no-store" });
-    log(name + " leer: " + r1.status + " " + (await r1.text()).slice(0, 80));
-    const r2 = await update(id);
-    log(name + " actualizar: " + r2.status);
-    const r3 = await fetch(readUrl(id), { cache: "no-store" });
-    log(name + " releer: " + r3.status + " " + (await r3.text()).slice(0, 80));
-  } catch (e) { log(name + " ERROR " + e); }
+    const r = await fetch("https://" + host + "/" + T, { method: "POST", body: "hola-" + host });
+    log(host + " POST " + r.status);
+    const g = await fetch("https://" + host + "/" + T + "/json?poll=1&since=10m", { cache: "no-store" });
+    const t = await g.text();
+    log(host + " GET " + g.status + " lleva-mensaje=" + t.includes("hola-" + host));
+  } catch (e) { log(host + " ERROR " + e); }
 }
-const J = { "Content-Type": "application/json", "Accept": "application/json" };
 (async () => {
-  await tryStore("jsonblob",
-    async () => { const r = await fetch("https://jsonblob.com/api/jsonBlob", { method: "POST", headers: J, body: JSON.stringify({ w: 9, log: {} }) }); log("jsonblob POST " + r.status + " loc=" + r.headers.get("Location") + " x-id=" + r.headers.get("x-jsonblob-id")); return r.headers.get("x-jsonblob-id") || (r.headers.get("Location") || "").split("/").pop(); },
-    id => "https://jsonblob.com/api/jsonBlob/" + id,
-    id => fetch("https://jsonblob.com/api/jsonBlob/" + id, { method: "PUT", headers: J, body: JSON.stringify({ w: 9, log: { a: 1 } }) }));
-  await tryStore("extendsclass",
-    async () => { const r = await fetch("https://json.extendsclass.com/bin", { method: "POST", headers: J, body: JSON.stringify({ w: 9, log: {} }) }); const t = await r.text(); log("extendsclass POST " + r.status + " " + t.slice(0, 120)); return JSON.parse(t).id; },
-    id => "https://json.extendsclass.com/bin/" + id,
-    id => fetch("https://json.extendsclass.com/bin/" + id, { method: "PUT", headers: J, body: JSON.stringify({ w: 9, log: { a: 1 } }) }));
+  for (const h of ["ntfy.envs.net", "ntfy.adminforge.de", "ntfy.hostux.net", "push.tchncs.de", "ntfy.mzte.de", "ntfy.jae.fi"]) await ntfy(h);
+  try { const r = await fetch("https://kvdb.io", { method: "POST" }); log("kvdb POST " + r.status + " " + (await r.text()).slice(0, 80)); } catch (e) { log("kvdb ERROR " + e); }
+  try { const r = await fetch("https://jsonblob.com/api/jsonBlob", { method: "POST", body: "{}" }); log("jsonblob POST " + r.status); } catch (e) { log("jsonblob ERROR " + e); }
   log("fin");
 })();
 </script>
